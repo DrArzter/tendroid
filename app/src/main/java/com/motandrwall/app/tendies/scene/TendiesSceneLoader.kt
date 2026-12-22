@@ -31,6 +31,7 @@ class TendiesSceneLoader(
     companion object {
         private const val MAX_CAML_BYTES = 4 * 1024 * 1024
         private const val DEFAULT_MAX_TEXTURE_EDGE = 1024
+        private const val MAX_DECODE_EDGE = 4096
         private const val DEFAULT_MAX_SCENE_BITMAP_BYTES = 192L * 1024 * 1024
         private const val MAX_ANIMATIONS_PER_LAYER = 16
         private const val MAX_ANIMATION_VALUES = 256
@@ -322,13 +323,11 @@ class TendiesSceneLoader(
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             throw InvalidTendiesException("Invalid image asset: $path")
         }
+        // Sampling a PNG drops pixels without averaging them, which leaves jagged edges. It only keeps
+        // the decoded size bounded; scaleToFit does the visible reduction.
+        val decodeEdge = max(maxTextureEdge, MAX_DECODE_EDGE)
         var sampleSize = 1
-        while (
-            bounds.outWidth / sampleSize > maxTextureEdge ||
-            bounds.outHeight / sampleSize > maxTextureEdge
-        ) {
-            sampleSize *= 2
-        }
+        while (max(bounds.outWidth, bounds.outHeight) / sampleSize > decodeEdge) sampleSize *= 2
         val options = BitmapFactory.Options().apply {
             inSampleSize = sampleSize
             inPreferredConfig = Bitmap.Config.ARGB_8888
@@ -337,20 +336,9 @@ class TendiesSceneLoader(
             BitmapFactory.decodeStream(it, null, options)
                 ?: throw InvalidTendiesException("Could not decode image asset: $path")
         }
-        val longestEdge = max(decoded.width, decoded.height)
-        val result = if (longestEdge > maxTextureEdge) {
-            val scale = maxTextureEdge.toFloat() / longestEdge
-            Bitmap.createScaledBitmap(
-                decoded,
-                (decoded.width * scale).roundToInt().coerceAtLeast(1),
-                (decoded.height * scale).roundToInt().coerceAtLeast(1),
-                true,
-            ).also { scaled ->
-                if (scaled !== decoded) decoded.recycle()
-            }
-        } else {
-            decoded
-        }
+        val result = scaleToFit(decoded)
+        // Lets the canvas average pixels too when it draws a layer much smaller than its image.
+        result.setHasMipMap(true)
         result.prepareToDraw()
         budget.bytes += result.allocationByteCount
         if (budget.bytes > maxSceneBitmapBytes) {
@@ -358,6 +346,23 @@ class TendiesSceneLoader(
             throw InvalidTendiesException("Decoded scene exceeds the bitmap memory limit")
         }
         return result
+    }
+
+    /** Halves until the last step is under 2x, since one larger bilinear step would skip pixels again. */
+    private fun scaleToFit(decoded: Bitmap): Bitmap {
+        var current = decoded
+        while (max(current.width, current.height) > maxTextureEdge) {
+            val scale = max(0.5f, maxTextureEdge.toFloat() / max(current.width, current.height))
+            val next = Bitmap.createScaledBitmap(
+                current,
+                (current.width * scale).roundToInt().coerceAtLeast(1),
+                (current.height * scale).roundToInt().coerceAtLeast(1),
+                true,
+            )
+            if (next !== current) current.recycle()
+            current = next
+        }
+        return current
     }
 
     private fun normalizeAssetPath(path: String): String {
