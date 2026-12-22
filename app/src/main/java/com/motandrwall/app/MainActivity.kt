@@ -368,8 +368,8 @@ class MainActivity : Activity() {
 
     private companion object {
         const val REQUEST_TENDIES = 1001
-        const val PREVIEW_MAX_TEXTURE_EDGE = 512
-        const val PREVIEW_MAX_BITMAP_BYTES = 32L * 1024 * 1024
+        const val PREVIEW_MAX_TEXTURE_EDGE = 1024
+        const val PREVIEW_MAX_BITMAP_BYTES = 128L * 1024 * 1024
         const val TAG = "Motandrwall"
     }
 }
