@@ -1,5 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ink">#0E1116</color>
-    <color name="accent">#8F87F7</color>
+    <color name="ground">#EFEDE8</color>
+    <color name="surface">#FBFAF7</color>
+    <color name="surface_2">#F4F2ED</color>
+    <color name="line">#DCD8CF</color>
+    <color name="line_2">#BAB5AA</color>
+    <color name="text">#18171A</color>
+    <color name="text_2">#4C4A50</color>
+    <color name="text_3">#66636A</color>
+    <color name="accent">#5747E0</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="accent_text">#4636C4</color>
+    <color name="band">#23212B</color>
+    <color name="on_band">#F6F4FA</color>
+    <color name="on_band_2">#BDB8CA</color>
+    <color name="ok">#1D7A35</color>
+    <color name="warn">#8A5A00</color>
+    <color name="err">#B9321A</color>
+    <color name="busy">#176DB6</color>
+    <color name="ground_dot">#D3D1CD</color>
 </resources>

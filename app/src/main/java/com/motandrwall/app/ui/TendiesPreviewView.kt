@@ -30,6 +30,16 @@ class TendiesPreviewView @JvmOverloads constructor(
         if (width > 0 && height > 0) renderPendingScene() else post(::renderPendingScene)
     }
 
+    /** Takes a phone screen's proportions unless the parent fixes the height. */
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            return
+        }
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(width, (width * SCREEN_ASPECT).toInt())
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val scene = animatedScene
@@ -95,6 +105,7 @@ class TendiesPreviewView @JvmOverloads constructor(
     }
 
     private companion object {
+        const val SCREEN_ASPECT = 19.5f / 9f
         const val PREVIEW_STATE = "Unlock"
     }
 }
