@@ -44,7 +44,7 @@ Creators can submit handmade or AI-assisted wallpapers through a gallery pull re
 
 1. Download `tendroid-debug.apk` from [GitHub Releases](https://github.com/DrArzter/tendroid/releases).
 2. Allow installs from the browser or file manager when Android asks.
-3. Open Tendroid, import a `.tendies` package, then choose **Set live wallpaper**.
+3. Open Tendroid, import a `.tendies` package, then choose **Set wallpaper**.
 
 Tendroid currently ships as a signed prerelease build. The asset keeps its historical `tendroid-debug.apk` filename so older installed builds can discover updates, but the APK itself is a non-debuggable release build. A persistent project key lets later builds update it in place; do not install APKs carrying a different signing certificate over an existing installation.
 
@@ -91,3 +91,7 @@ Every push to `main` repeats the tests and lint, builds the signed APK, and publ
 ## Project status
 
 Tendroid is an experimental compatibility renderer, not an Apple or Android system component. OEM lock-screen behavior differs, and some transitions necessarily use the nearest signal available from Android's public wallpaper APIs.
+
+## Fonts
+
+The app bundles IBM Plex Sans and IBM Plex Mono under the [SIL Open Font License 1.1](docs/licenses/IBM-Plex-OFL.txt).
